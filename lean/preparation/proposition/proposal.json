@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $K$ be a unital semiring (multiplication possibly noncommutative), $x,z$ central indeterminates, and $a_1,a_2,\\ldots\\in K$. Put $A(z)=\\sum_{j\\ge1}a_jz^j$, $T(n,r)=[z^n]A(z)^r$ (with $A^0=1$), $P_n(x)=\\sum_{r=0}^nT(n,r)x^r$, and $B_k(z)=\\sum_{j\\ge0}a_{k+j}z^j$. Define $R(n,k)\\in K[x]$ for $n,k\\ge1$ by $R(1,k)=a_k$ and $R(n,k)=R(n-1,k+1)+xR(n-1,1)a_k$ for $n>1$ (the factor $a_k$ on the right). Then for all $n,k\\ge1$: (i) $R(n,k)=\\sum_{r=0}^{n-1}x^r[z^{n-1}]A(z)^rB_k(z)$; (ii) $P_n(x)=xR(n,1)$.",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\n-- note.tex eq. (rows): A(z) = ∑_{j≥1} a_j z^j (the value `a 0` is never used).\nnoncomputable def kurkovA {K : Type} [Semiring K] (a : ℕ → K) : PowerSeries K :=\n  PowerSeries.mk fun j => if j = 0 then 0 else a j\n\n-- note.tex eq. (tailformula): B_k(z) = ∑_{j≥0} a_{k+j} z^j.\nnoncomputable def kurkovB {K : Type} [Semiring K] (a : ℕ → K) (k : ℕ) : PowerSeries K :=\n  PowerSeries.mk fun j => a (k + j)\n\n-- note.tex eq. (rows): T(n,r) = [z^n] A(z)^r.\nnoncomputable def kurkovT {K : Type} [Semiring K] (a : ℕ → K) (n r : ℕ) : K :=\n  PowerSeries.coeff n (kurkovA a ^ r)\n\n-- note.tex eq. (rows): P_n(x) = ∑_{r=0}^n T(n,r) x^r.\nnoncomputable def kurkovP {K : Type} [Semiring K] (a : ℕ → K) (n : ℕ) : Polynomial K :=\n  ∑ r ∈ Finset.range (n + 1), Polynomial.C (kurkovT a n r) * Polynomial.X ^ r\n\n-- note.tex eq. (recursion): R(1,k) = a_k, R(n,k) = R(n-1,k+1) + x R(n-1,1) a_k (n>1).\n-- Only n ≥ 1 is meaningful; the value at n = 0 is an unused junk value.\nnoncomputable def kurkovR {K : Type} [Semiring K] (a : ℕ → K) : ℕ → ℕ → Polynomial K\n  | 0, _ => 0\n  | 1, k => Polynomial.C (a k)\n  | (n + 2), k =>\n      kurkovR a (n + 1) (k + 1) + Polynomial.X * kurkovR a (n + 1) 1 * Polynomial.C (a k)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : Type) [Semiring K] (a : ℕ → K),\n    (∀ n k : ℕ, 1 ≤ n → 1 ≤ k →\n      kurkovR a n k =\n        ∑ r ∈ Finset.range n,\n          Polynomial.X ^ r *\n            Polynomial.C (PowerSeries.coeff (n - 1) (kurkovA a ^ r * kurkovB a k))) ∧\n    (∀ n : ℕ, 1 ≤ n → kurkovP a n = Polynomial.X * kurkovR a n 1)\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-03e808aa62d321ef1a14a3ef0bf27b97d0133af4",
+  "reading": {
+    "en": {
+      "contribution": "The proof establishes the explicit column formula (i) by induction on the row index, using the series identities stating that each tail series equals its first coefficient plus the variable times the tail series starting one index later, and that the generating series equals the variable times the first tail series, together with the series obtained by summing the powers of the generating series weighted by the same powers of the row variable, which equals one plus the row variable times this series times the generating series. Taking the column index equal to one gives (ii). All steps respect the order of multiplication, so the result holds over noncommutative unital semirings.",
+      "credit": "Proved by Haobo Ma and Wenlin Zhang. The statement is the conjecture of Mikhail Kurkov in OEIS A340991 (revision 24) and A357583 (revision 10), dated 5 April 2025, including his proposal for arbitrary sequences.",
+      "motivation": "The row polynomials of the convolution triangle of a sequence (primes in OEIS A340991, Bell numbers in A357583) were conjectured by Kurkov to satisfy a simple shifted-array recursion, and he proposed the same for any other sequence.",
+      "statement": "Let $K$ be a unital semiring (multiplication possibly noncommutative), $x,z$ central indeterminates, and $a_1,a_2,\\ldots\\in K$. Put $A(z)=\\sum_{j\\ge1}a_jz^j$, $T(n,r)=[z^n]A(z)^r$ (with $A^0=1$), $P_n(x)=\\sum_{r=0}^nT(n,r)x^r$, and $B_k(z)=\\sum_{j\\ge0}a_{k+j}z^j$. Define $R(n,k)\\in K[x]$ for $n,k\\ge1$ by $R(1,k)=a_k$ and $R(n,k)=R(n-1,k+1)+xR(n-1,1)a_k$ for $n>1$ (the factor $a_k$ on the right). Then for all $n,k\\ge1$: (i) $R(n,k)=\\sum_{r=0}^{n-1}x^r[z^{n-1}]A(z)^rB_k(z)$; (ii) $P_n(x)=xR(n,1)$.",
+      "title": "Kurkov's shifted-array recursion for convolution-triangle rows over any unital semiring"
+    },
+    "zh": {
+      "contribution": "证明通过对行下标归纳建立显式的列公式 (i),用到如下级数恒等式:每个尾级数等于其首项系数加上变量乘以从下一个下标开始的尾级数,生成级数等于变量乘以第一个尾级数;并用到以行变量的同次幂为权对生成级数各次幂求和所得的级数,它等于 1 加行变量乘以该级数再乘以生成级数。取列下标为一即得 (ii)。所有步骤都保持乘法顺序,因此结果在非交换含幺半环上成立。",
+      "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。该命题即 Mikhail Kurkov 于 2025 年 4 月 5 日在 OEIS A340991(第 24 版)与 A357583(第 10 版)中提出的猜想,包括其对任意序列的推广设想。",
+      "motivation": "Kurkov 猜想序列的卷积三角形(OEIS A340991 为素数,A357583 为 Bell 数)的行多项式满足一个简单的移位数组递推,并提出对任意其他序列同样成立。",
+      "statement": "设 $K$ 为含幺半环(乘法可不交换),$x,z$ 为中心不定元,$a_1,a_2,\\ldots\\in K$。令 $A(z)=\\sum_{j\\ge1}a_jz^j$,$T(n,r)=[z^n]A(z)^r$(其中 $A^0=1$),$P_n(x)=\\sum_{r=0}^nT(n,r)x^r$,$B_k(z)=\\sum_{j\\ge0}a_{k+j}z^j$。对 $n,k\\ge1$ 定义 $R(n,k)\\in K[x]$:$R(1,k)=a_k$,当 $n>1$ 时 $R(n,k)=R(n-1,k+1)+xR(n-1,1)a_k$(因子 $a_k$ 在右侧)。则对所有 $n,k\\ge1$:(i) $R(n,k)=\\sum_{r=0}^{n-1}x^r[z^{n-1}]A(z)^rB_k(z)$;(ii) $P_n(x)=xR(n,1)$。",
+      "title": "Kurkov 关于任意幺半环上卷积三角形行的移位数组递推"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-075508-AD67-KurkovSShiftedArrayRecursionForConvolutionTriangleRowsOverAnyUn",
+  "review_scope": {
+    "boundary_cases": "$n=1$: $R(1,k)=a_k=[z^0]B_k$ (only $r=0$ term). Row $n=0$ ($P_0=1$) is explicitly excluded from (ii). $k=0$ is not covered.",
+    "correspondence": {
+      "conclusion": "(i) $R(n,k)=\\sum_{r=0}^{n-1}x^r[z^{n-1}]A(z)^rB_k(z)$ for all $n,k\\ge1$. (ii) $P_n(x)=xR(n,1)$ for all $n\\ge1$.",
+      "correspondence": "`kurkovR` follows the source recursion eq. (recursion) exactly: `| 1, k => C (a k)` and `| (n+2), k => R (n+1) (k+1) + X * R (n+1) 1 * C (a k)`, which keeps the factor a_k on the right as the noncommutative statement requires. The junk value at n=0 is never used because of the guard `1 ≤ n`. `kurkovA` drops index 0, `kurkovB a k = mk (fun j => a (k+j))` is B_k, and the tail formula sums `r ∈ range n` (r = 0..n-1) of `X^r * C(coeff (n-1) (A^r * B_k))` with the order A^r B_k as in the source. The second conjunct is P_n = x R(n,1) for n ≥ 1, which leaves out P_0 just as the source does. Mathlib's `Semiring` is unital, associative and not necessarily commutative, and `Polynomial.X` is central, so the statement matches the source's setting.",
+      "definitions": "$K$ is a unital semiring (multiplication possibly noncommutative); $x$ and $z$ are central indeterminates. For $a_1,a_2,\\ldots\\in K$: $A(z)=\\sum_{j\\ge1}a_jz^j\\in K[[z]]$, $T(n,r)=[z^n]A(z)^r$ (with $A^0=1$), $P_n(x)=\\sum_{r=0}^nT(n,r)x^r\\in K[x]$. The shifted tail $B_k(z)=\\sum_{j\\ge0}a_{k+j}z^j$. The array $R(n,k)\\in K[x]$ for $n,k\\ge1$: $R(1,k)=a_k$, $R(n,k)=R(n-1,k+1)+xR(n-1,1)a_k$ for $n>1$ (factor $a_k$ on the right).",
+      "hypotheses": "None beyond $K$ being a unital semiring and $n,k\\ge1$.",
+      "reviewer": "site-review-iOb_fpZyfgszmf1s8od_OiSg59jUKP-ax0EQ3xrrlXs",
+      "scope": "Original curated target direct-d20cc45183146ff93ca0851f / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "Let $K$ be a unital semiring (multiplication possibly noncommutative), $x,z$ central indeterminates, and $a_1,a_2,\\ldots\\in K$. Put $A(z)=\\sum_{j\\ge1}a_jz^j$, $T(n,r)=[z^n]A(z)^r$ (with $A^0=1$), $P_n(x)=\\sum_{r=0}^nT(n,r)x^r$, and $B_k(z)=\\sum_{j\\ge0}a_{k+j}z^j$. Define $R(n,k)\\in K[x]$ for $n,k\\ge1$ by $R(1,k)=a_k$ and $R(n,k)=R(n-1,k+1)+xR(n-1,1)a_k$ for $n>1$ (the factor $a_k$ on the right). Then for all $n,k\\ge1$: (i) $R(n,k)=\\sum_{r=0}^{n-1}x^r[z^{n-1}]A(z)^rB_k(z)$; (ii) $P_n(x)=xR(n,1)$."
+    },
+    "dependencies": "Formal power series identities $B_k=a_k+zB_{k+1}$, $A=zB_1$, $S=1+xSA$ with $S=\\sum_r x^rA^r$; induction on $n$.",
+    "domains": "$K$ any unital semiring; $a:\\mathbb{N}_{\\ge1}\\to K$; $n,k\\in\\mathbb{N}$ with $n,k\\ge1$; $r\\in\\{0,\\dots,n-1\\}$.",
+    "nonvacuity": "Any semiring and sequence qualify; e.g. primes $a=2,3,5,7$ over $\\mathbb Z$ give $P_4=7x+29x^2+36x^3+16x^4$ (note.tex example), and noncommutative matrices are covered.",
+    "preparer": "site-publication-03e808aa62d321ef1a14a3ef0bf27b97d0133af4",
+    "reviewer": "site-review-iOb_fpZyfgszmf1s8od_OiSg59jUKP-ax0EQ3xrrlXs",
+    "source_sha256": "eca91bfcf3f6da5279eb4426b662604c165aa46c2da4dff618e5bea147b896d3",
+    "target_digest": "9a77e49ac203303df73eb6e13f06dbb6ccf3e2848dab5dbacaff6f40942738d9"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "Manuscript lines 68–76, 43–45, 57–58",
+    "path": "README.md",
+    "prior_credit": "Proved by Haobo Ma and Wenlin Zhang. The statement is the conjecture of Mikhail Kurkov in OEIS A340991 (revision 24) and A357583 (revision 10), dated 5 April 2025, including his proposal for arbitrary sequences.",
+    "revision": "03e808aa62d321ef1a14a3ef0bf27b97d0133af4",
+    "sha256": "eca91bfcf3f6da5279eb4426b662604c165aa46c2da4dff618e5bea147b896d3"
+  },
+  "source_digest": "eca91bfcf3f6da5279eb4426b662604c165aa46c2da4dff618e5bea147b896d3",
+  "sources": {
+    "README.md": {
+      "sha256": "eca91bfcf3f6da5279eb4426b662604c165aa46c2da4dff618e5bea147b896d3"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n-- note.tex eq. (rows): A(z) = ∑_{j≥1} a_j z^j (the value `a 0` is never used).\nnoncomputable def kurkovA {K : Type} [Semiring K] (a : ℕ → K) : PowerSeries K :=\n  PowerSeries.mk fun j => if j = 0 then 0 else a j\n\n-- note.tex eq. (tailformula): B_k(z) = ∑_{j≥0} a_{k+j} z^j.\nnoncomputable def kurkovB {K : Type} [Semiring K] (a : ℕ → K) (k : ℕ) : PowerSeries K :=\n  PowerSeries.mk fun j => a (k + j)\n\n-- note.tex eq. (rows): T(n,r) = [z^n] A(z)^r.\nnoncomputable def kurkovT {K : Type} [Semiring K] (a : ℕ → K) (n r : ℕ) : K :=\n  PowerSeries.coeff n (kurkovA a ^ r)\n\n-- note.tex eq. (rows): P_n(x) = ∑_{r=0}^n T(n,r) x^r.\nnoncomputable def kurkovP {K : Type} [Semiring K] (a : ℕ → K) (n : ℕ) : Polynomial K :=\n  ∑ r ∈ Finset.range (n + 1), Polynomial.C (kurkovT a n r) * Polynomial.X ^ r\n\n-- note.tex eq. (recursion): R(1,k) = a_k, R(n,k) = R(n-1,k+1) + x R(n-1,1) a_k (n>1).\n-- Only n ≥ 1 is meaningful; the value at n = 0 is an unused junk value.\nnoncomputable def kurkovR {K : Type} [Semiring K] (a : ℕ → K) : ℕ → ℕ → Polynomial K\n  | 0, _ => 0\n  | 1, k => Polynomial.C (a k)\n  | (n + 2), k =>\n      kurkovR a (n + 1) (k + 1) + Polynomial.X * kurkovR a (n + 1) 1 * Polynomial.C (a k)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : Type) [Semiring K] (a : ℕ → K),\n    (∀ n k : ℕ, 1 ≤ n → 1 ≤ k →\n      kurkovR a n k =\n        ∑ r ∈ Finset.range n,\n          Polynomial.X ^ r *\n            Polynomial.C (PowerSeries.coeff (n - 1) (kurkovA a ^ r * kurkovB a k))) ∧\n    (∀ n : ℕ, 1 ≤ n → kurkovP a n = Polynomial.X * kurkovR a n 1)\n",
+    "state": "preparing",
+    "target_digest": "9a77e49ac203303df73eb6e13f06dbb6ccf3e2848dab5dbacaff6f40942738d9"
+  },
+  "target_id": "proposition"
+}
