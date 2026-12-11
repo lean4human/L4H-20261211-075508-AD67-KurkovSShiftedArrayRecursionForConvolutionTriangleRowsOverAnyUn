@@ -24,6 +24,30 @@
           "value": "Kurkov 猜想序列的卷积三角形(OEIS A340991 为素数,A357583 为 Bell 数)的行多项式满足一个简单的移位数组递推,并提出对任意其他序列同样成立。\n\n证明通过对行下标归纳建立显式的列公式 (i),用到如下级数恒等式:每个尾级数等于其首项系数加上变量乘以从下一个下标开始的尾级数,生成级数等于变量乘以第一个尾级数;并用到以行变量的同次幂为权对生成级数各次幂求和所得的级数,它等于 1 加行变量乘以该级数再乘以生成级数。取列下标为一即得 (ii)。所有步骤都保持乘法顺序,因此结果在非交换含幺半环上成立。"
         }
       },
+      "review": {
+        "boundary_cases": "$n=1$: $R(1,k)=a_k=[z^0]B_k$ (only $r=0$ term). Row $n=0$ ($P_0=1$) is explicitly excluded from (ii). $k=0$ is not covered.",
+        "correspondence": {
+          "conclusion": "(i) $R(n,k)=\\sum_{r=0}^{n-1}x^r[z^{n-1}]A(z)^rB_k(z)$ for all $n,k\\ge1$. (ii) $P_n(x)=xR(n,1)$ for all $n\\ge1$.",
+          "correspondence": "`kurkovR` follows the source recursion eq. (recursion) exactly: `| 1, k => C (a k)` and `| (n+2), k => R (n+1) (k+1) + X * R (n+1) 1 * C (a k)`, which keeps the factor a_k on the right as the noncommutative statement requires. The junk value at n=0 is never used because of the guard `1 ≤ n`. `kurkovA` drops index 0, `kurkovB a k = mk (fun j => a (k+j))` is B_k, and the tail formula sums `r ∈ range n` (r = 0..n-1) of `X^r * C(coeff (n-1) (A^r * B_k))` with the order A^r B_k as in the source. The second conjunct is P_n = x R(n,1) for n ≥ 1, which leaves out P_0 just as the source does. Mathlib's `Semiring` is unital, associative and not necessarily commutative, and `Polynomial.X` is central, so the statement matches the source's setting.",
+          "definitions": "$K$ is a unital semiring (multiplication possibly noncommutative); $x$ and $z$ are central indeterminates. For $a_1,a_2,\\ldots\\in K$: $A(z)=\\sum_{j\\ge1}a_jz^j\\in K[[z]]$, $T(n,r)=[z^n]A(z)^r$ (with $A^0=1$), $P_n(x)=\\sum_{r=0}^nT(n,r)x^r\\in K[x]$. The shifted tail $B_k(z)=\\sum_{j\\ge0}a_{k+j}z^j$. The array $R(n,k)\\in K[x]$ for $n,k\\ge1$: $R(1,k)=a_k$, $R(n,k)=R(n-1,k+1)+xR(n-1,1)a_k$ for $n>1$ (factor $a_k$ on the right).",
+          "hypotheses": "None beyond $K$ being a unital semiring and $n,k\\ge1$.",
+          "reviewer": "site-review-iOb_fpZyfgszmf1s8od_OiSg59jUKP-ax0EQ3xrrlXs",
+          "scope": "Original curated target direct-d20cc45183146ff93ca0851f / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+          "source_statement": "Let $K$ be a unital semiring (multiplication possibly noncommutative), $x,z$ central indeterminates, and $a_1,a_2,\\ldots\\in K$. Put $A(z)=\\sum_{j\\ge1}a_jz^j$, $T(n,r)=[z^n]A(z)^r$ (with $A^0=1$), $P_n(x)=\\sum_{r=0}^nT(n,r)x^r$, and $B_k(z)=\\sum_{j\\ge0}a_{k+j}z^j$. Define $R(n,k)\\in K[x]$ for $n,k\\ge1$ by $R(1,k)=a_k$ and $R(n,k)=R(n-1,k+1)+xR(n-1,1)a_k$ for $n>1$ (the factor $a_k$ on the right). Then for all $n,k\\ge1$: (i) $R(n,k)=\\sum_{r=0}^{n-1}x^r[z^{n-1}]A(z)^rB_k(z)$; (ii) $P_n(x)=xR(n,1)$."
+        },
+        "dependencies": "Formal power series identities $B_k=a_k+zB_{k+1}$, $A=zB_1$, $S=1+xSA$ with $S=\\sum_r x^rA^r$; induction on $n$.",
+        "domains": "$K$ any unital semiring; $a:\\mathbb{N}_{\\ge1}\\to K$; $n,k\\in\\mathbb{N}$ with $n,k\\ge1$; $r\\in\\{0,\\dots,n-1\\}$.",
+        "evidence": {
+          "audit_sha256": "e22483b608b61386769452673191df1fd1d3880e43b6bb2b75a9a86f6b455073",
+          "owner_pull_request": 1,
+          "proposal_sha256": "17365a42d1a23240e28cd8599d9beb8647d1077d0c536dc7aad1cc6e719ca6b2"
+        },
+        "nonvacuity": "Any semiring and sequence qualify; e.g. primes $a=2,3,5,7$ over $\\mathbb Z$ give $P_4=7x+29x^2+36x^3+16x^4$ (note.tex example), and noncommutative matrices are covered.",
+        "preparer": "site-publication-03e808aa62d321ef1a14a3ef0bf27b97d0133af4",
+        "reviewer": "site-review-iOb_fpZyfgszmf1s8od_OiSg59jUKP-ax0EQ3xrrlXs",
+        "source_sha256": "eca91bfcf3f6da5279eb4426b662604c165aa46c2da4dff618e5bea147b896d3",
+        "target_digest": "9a77e49ac203303df73eb6e13f06dbb6ccf3e2848dab5dbacaff6f40942738d9"
+      },
       "source": {
         "authors": [
           "Haobo Ma",
@@ -35,7 +59,7 @@
         "revision": "03e808aa62d321ef1a14a3ef0bf27b97d0133af4",
         "sha256": "eca91bfcf3f6da5279eb4426b662604c165aa46c2da4dff618e5bea147b896d3"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "9a77e49ac203303df73eb6e13f06dbb6ccf3e2848dab5dbacaff6f40942738d9"
     }
   }
