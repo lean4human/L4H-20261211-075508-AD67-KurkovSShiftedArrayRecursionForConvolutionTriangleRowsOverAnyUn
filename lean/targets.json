@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-075508-AD67-KurkovSShiftedArrayRecursionForConvolutionTriangleRowsOverAnyUn",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "written-result",
+      "reading": {
+        "en": {
+          "statement": "Let $K$ be a unital semiring (multiplication possibly noncommutative), $x,z$ central indeterminates, and $a_1,a_2,\\ldots\\in K$. Put $A(z)=\\sum_{j\\ge1}a_jz^j$, $T(n,r)=[z^n]A(z)^r$ (with $A^0=1$), $P_n(x)=\\sum_{r=0}^nT(n,r)x^r$, and $B_k(z)=\\sum_{j\\ge0}a_{k+j}z^j$. Define $R(n,k)\\in K[x]$ for $n,k\\ge1$ by $R(1,k)=a_k$ and $R(n,k)=R(n-1,k+1)+xR(n-1,1)a_k$ for $n>1$ (the factor $a_k$ on the right). Then for all $n,k\\ge1$: (i) $R(n,k)=\\sum_{r=0}^{n-1}x^r[z^{n-1}]A(z)^rB_k(z)$; (ii) $P_n(x)=xR(n,1)$.",
+          "title": "Kurkov's shifted-array recursion for convolution-triangle rows over any unital semiring",
+          "value": "The row polynomials of the convolution triangle of a sequence (primes in OEIS A340991, Bell numbers in A357583) were conjectured by Kurkov to satisfy a simple shifted-array recursion, and he proposed the same for any other sequence.\n\nThe proof establishes the explicit column formula (i) by induction on the row index, using the series identities stating that each tail series equals its first coefficient plus the variable times the tail series starting one index later, and that the generating series equals the variable times the first tail series, together with the series obtained by summing the powers of the generating series weighted by the same powers of the row variable, which equals one plus the row variable times this series times the generating series. Taking the column index equal to one gives (ii). All steps respect the order of multiplication, so the result holds over noncommutative unital semirings."
+        },
+        "zh": {
+          "statement": "设 $K$ 为含幺半环(乘法可不交换),$x,z$ 为中心不定元,$a_1,a_2,\\ldots\\in K$。令 $A(z)=\\sum_{j\\ge1}a_jz^j$,$T(n,r)=[z^n]A(z)^r$(其中 $A^0=1$),$P_n(x)=\\sum_{r=0}^nT(n,r)x^r$,$B_k(z)=\\sum_{j\\ge0}a_{k+j}z^j$。对 $n,k\\ge1$ 定义 $R(n,k)\\in K[x]$:$R(1,k)=a_k$,当 $n>1$ 时 $R(n,k)=R(n-1,k+1)+xR(n-1,1)a_k$(因子 $a_k$ 在右侧)。则对所有 $n,k\\ge1$:(i) $R(n,k)=\\sum_{r=0}^{n-1}x^r[z^{n-1}]A(z)^rB_k(z)$;(ii) $P_n(x)=xR(n,1)$。",
+          "title": "Kurkov 关于任意幺半环上卷积三角形行的移位数组递推",
+          "value": "Kurkov 猜想序列的卷积三角形(OEIS A340991 为素数,A357583 为 Bell 数)的行多项式满足一个简单的移位数组递推,并提出对任意其他序列同样成立。\n\n证明通过对行下标归纳建立显式的列公式 (i),用到如下级数恒等式:每个尾级数等于其首项系数加上变量乘以从下一个下标开始的尾级数,生成级数等于变量乘以第一个尾级数;并用到以行变量的同次幂为权对生成级数各次幂求和所得的级数,它等于 1 加行变量乘以该级数再乘以生成级数。取列下标为一即得 (ii)。所有步骤都保持乘法顺序,因此结果在非交换含幺半环上成立。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "locator": "Manuscript lines 68–76, 43–45, 57–58",
+        "path": "README.md",
+        "prior_credit": "Proved by Haobo Ma and Wenlin Zhang. The statement is the conjecture of Mikhail Kurkov in OEIS A340991 (revision 24) and A357583 (revision 10), dated 5 April 2025, including his proposal for arbitrary sequences.",
+        "revision": "03e808aa62d321ef1a14a3ef0bf27b97d0133af4",
+        "sha256": "eca91bfcf3f6da5279eb4426b662604c165aa46c2da4dff618e5bea147b896d3"
+      },
+      "state": "preparing",
+      "target_digest": "9a77e49ac203303df73eb6e13f06dbb6ccf3e2848dab5dbacaff6f40942738d9"
+    }
+  }
 }
